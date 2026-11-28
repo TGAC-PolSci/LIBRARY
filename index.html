@@ -54,6 +54,12 @@ dialog input,dialog select{display:block;width:100%;margin-top:3px;font:inherit;
 #tst{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16213a;color:#fff;padding:10px 18px;border-radius:24px;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #fb{white-space:pre-line}.amt{font-size:2rem;font-weight:700;margin:2px 0}.mu{color:var(--mute);font-size:.9rem;margin:0 0 6px}.fq svg{display:block;width:min(70vw,230px);height:auto;margin:6px auto;background:#fff;padding:6px;border-radius:8px}
 .st.lost{background:#e5e7eb;color:#374151}@media (prefers-color-scheme:dark){.st.lost{background:#3a4254;color:#e5e7eb}}
+.bt{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+#rm{width:min(96vw,640px);max-height:88vh;overflow:auto}.rmh{display:flex;justify-content:space-between;align-items:center}.rmh h3{margin:0}
+.tabs{display:flex;gap:8px;margin:10px 0}.tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.ri{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.ri .tx{min-width:0}.ri .tx b{display:block}.ri .tx span{display:block;color:var(--mute);font-size:.88rem}
+a.wa{background:#1fa855;color:#fff;border-color:#1fa855;font-weight:600;white-space:nowrap}a.wa.sent{background:var(--card);color:var(--mute);border-color:var(--line)}
 footer{text-align:center;color:var(--mute);font-size:.82rem;padding:0 12px 28px}
 </style>
 </head>
@@ -75,10 +81,11 @@ footer{text-align:center;color:var(--mute);font-size:.82rem;padding:0 12px 28px}
 <select id="stf" aria-label="Status" hidden><option value="">Any status</option><option value="a">Available</option><option value="i">Issued</option><option value="o">Overdue</option><option value="l">Lost</option></select><button class="btn" id="clear" type="button">Clear</button>
 <span id="count" aria-live="polite"></span>
 </div></div></div>
-<div class="wrap bar"><a class="btn" id="back" href="./" hidden>&larr; Search all books</a><button class="btn" id="staff" type="button" hidden>Staff login</button></div>
+<div class="wrap bar"><a class="btn" id="back" href="./" hidden>&larr; Search all books</a><span class="bt"><button class="btn" id="remb" type="button" hidden>Reminders</button><button class="btn" id="staff" type="button" hidden>Staff login</button></span></div>
 <main class="wrap" id="list"></main>
 <dialog id="dlg"><form id="f"><h3 id="dt"></h3><label>Register No / Staff ID<input id="reg" required autocomplete="off"></label><label>Year / Class<select id="yr" required><option value="">Select</option><option>I-B.A</option><option>II-B.A</option><option>III-B.A</option><option>I-M.A</option><option>II-M.A</option><option>Ph.D</option><option>Staff</option></select></label><label>Student Name<input id="nm" required autocomplete="off"></label><label>Phone Number<input id="ph" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" title="10 digit mobile number" required autocomplete="off"></label><label>Return in<select id="dy"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select></label><div class="row"><button class="btn" id="cx" type="button">Cancel</button><button class="btn pri">Issue book</button></div></form></dialog>
 <dialog id="fd"><h3 id="fh"></h3><p class="mu" id="fw"></p><p id="fb"></p><p class="amt" id="fa"></p><div class="fq" id="fq"></div><p class="mu" id="fu"></p><div class="row"><button class="btn" id="fc" type="button">Cancel</button><button class="btn" id="fwv" type="button">Waive</button><button class="btn pri" id="fp" type="button">Payment received</button></div></dialog>
+<dialog id="rm"><div class="rmh"><h3>Reminders</h3><button class="btn" id="rmx" type="button">Close</button></div><div class="tabs"><button class="btn tab on" data-t="s" type="button"></button><button class="btn tab" data-t="o" type="button"></button></div><div id="rml"></div><p class="mu">Tap WhatsApp, check the message, then press Send in WhatsApp.</p></dialog>
 <div id="tst" hidden>Saving, please wait...</div>
 <script src="config.js"></script>
 <script>//---------------------------------------------------------------------
@@ -2400,11 +2407,11 @@ function st(b){
  if(PIN)h+=s?'<button class="btn act" data-r="'+esc(b.ps)+'">Return</button><button class="btn act" data-l="'+esc(b.ps)+'">Lost</button>':'<button class="btn act" data-i="'+esc(b.ps)+'">Issue</button>';
  return '<div class="strow">'+h+'</div>';
 }
-async function call(o){o.pin=PIN;o.dev=DEV;$('tst').hidden=false;try{const r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)})).json();if(!r.ok){if(/PIN|locked/i.test(r.error||'')){PIN='';try{sessionStorage.removeItem('pin')}catch(e){}paintStaff();draw()}alert(r.error||'Error');return false}if(r.staff)SN=r.staff;if(r.lost)LOST=new Set(r.lost);if(r.issued){ST=r.issued;draw()}return r}catch(e){alert('Network problem. Please try again.');return false}finally{$('tst').hidden=true}}
+async function call(o){o.pin=PIN;o.dev=DEV;$('tst').hidden=false;try{const r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)})).json();if(!r.ok){if(/PIN|locked/i.test(r.error||'')){PIN='';try{sessionStorage.removeItem('pin')}catch(e){}paintStaff();draw()}alert(r.error||'Error');return false}if(r.staff)SN=r.staff;if(r.lost)LOST=new Set(r.lost);if(r.issued){ST=r.issued;draw();paintStaff()}return r}catch(e){alert('Network problem. Please try again.');return false}finally{$('tst').hidden=true}}
 async function load(){if(!API)return;try{const j=PIN?await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'status',pin:PIN,dev:DEV})})).json():await(await fetch(API)).json();if(j.ok){ST=j.issued;LOST=new Set(j.lost||[]);SN=j.staff||''}else if(PIN){PIN='';try{sessionStorage.removeItem('pin')}catch(e){}}}catch(e){}paintStaff();draw()}
 const mk=r=>({ps:r[0]||'',acc:r[1]||'',t:r[2]||'',a:r[3]||'',p:r[4]||'',y:r[5]||'',l:(x=>x==='tamil'||x==='தமிழ்'?'Tamil':x==='english'||x==='englsih'?'English':'Tamil & English')((r[6]||'').toLowerCase().trim()),pr:r[7]||''});
 async function loadBooks(){if(!API)return;try{const j=await(await fetch(API+'?action=books')).json();if(j.ok&&j.books&&j.books.length){D=j.books.map(mk);D.forEach(b=>b.k=(b.t+' '+b.a+' '+b.p+' '+b.acc+' '+b.ps+' '+b.y).toLowerCase());run()}}catch(e){}}
-function paintStaff(){$('staff').textContent=PIN?('Logout'+(SN?' ('+SN+')':'')):'Staff login'}
+function paintStaff(){$('staff').textContent=PIN?('Logout'+(SN?' ('+SN+')':'')):'Staff login';$('remb').hidden=!PIN;if(PIN){const l=remList();$('remb').textContent='Reminders ('+(l.s.length+l.o.length)+')'}}
 $('staff').onclick=async()=>{if(PIN){PIN='';try{sessionStorage.removeItem('pin')}catch(e){}return load()}const p=prompt('Enter staff PIN');if(!p)return;PIN=p;if(await call({action:'status'})){try{sessionStorage.setItem('pin',PIN)}catch(e){}load()}else PIN=''};
 $('list').onclick=e=>{const t=e.target.closest('.act');if(!t)return;if(t.dataset.i){cur=t.dataset.i;$('dt').textContent='Issue PS No '+cur;$('reg').value='';$('yr').value='';$('nm').value='';$('ph').value='';$('dlg').showModal()}else if(t.dataset.l)lostBook(t.dataset.l);else ret(t.dataset.r)};
 const rs=n=>'\u20B9'+n;let FD=null;
@@ -2426,6 +2433,20 @@ $('fwv').onclick=()=>{if(confirm('Waive this '+rs(FD.q.fine)+' fine? It is recor
 $('fc').onclick=()=>$('fd').close();
 $('f').onsubmit=async e=>{e.preventDefault();const bt=e.submitter;if(bt)bt.disabled=true;const ok=await call({action:'issue',acc:cur,reg:$('reg').value.trim(),name:$('nm').value.trim(),phone:$('ph').value.trim(),year:$('yr').value,days:$('dy').value});if(bt)bt.disabled=false;if(ok)$('dlg').close()};
 $('cx').onclick=()=>$('dlg').close();
+const REM_DAYS=2;let remTab='s',SENT={};try{SENT=JSON.parse(localStorage.getItem('libsent')||'{}')}catch(e){}
+function remList(){const t=today(),o={s:[],o:[]};if(!ST)return o;Object.keys(ST).forEach(ps=>{const x=ST[ps];if(!x||!x.due||!x.phone)return;const n=Math.round((Date.parse(x.due)-Date.parse(t))/86400000);if(n<0)o.o.push({ps:ps,x:x,n:n});else if(n<=REM_DAYS)o.s.push({ps:ps,x:x,n:n})});o.s.sort((a,b)=>a.n-b.n);o.o.sort((a,b)=>a.n-b.n);return o}
+function waLink(ps,x,n,kind){const b=D.find(z=>z.ps===ps),book=b?b.t:'PS No '+ps,d=fmt(x.due);
+ const m=kind==='o'?'Vanakkam '+x.name+' ('+x.reg+'). The library book "'+book+'" (PS No '+ps+') was due on '+d+' and is overdue by '+(-n)+' day(s). Please return it immediately. A fine is charged for every overdue day.'
+ :'Vanakkam '+x.name+' ('+x.reg+'). Reminder: the library book "'+book+'" (PS No '+ps+') is due on '+d+(n===0?' (today)':' (in '+n+' day'+(n>1?'s':'')+')')+'. Please return it on or before the due date to avoid a fine.';
+ return 'https://wa.me/91'+String(x.phone).replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(m+'\n- Department Library, PG & Research Department of Political Science, TGAC Rasipuram')}
+function renderRem(){const l=remList(),t=today();
+ document.querySelectorAll('#rm .tab').forEach(b=>{const k=b.dataset.t;b.classList.toggle('on',k===remTab);b.textContent=(k==='s'?'Due in '+REM_DAYS+' days':'Overdue')+' ('+l[k].length+')'});
+ $('rml').innerHTML=l[remTab].length?l[remTab].map(r=>{const x=r.x,b=D.find(z=>z.ps===r.ps),k=r.ps+'|'+x.due+'|'+remTab+'|'+(remTab==='o'?t:'');
+  return '<div class="ri"><div class="tx"><b>'+esc(x.name)+' ('+esc(x.reg)+(x.year?', '+esc(x.year):'')+')</b><span>'+esc(b?b.t:'PS No '+r.ps)+' - PS '+esc(r.ps)+'</span><span>'+(remTab==='o'?'Overdue '+(-r.n)+' day(s), due '+fmt(x.due):(r.n===0?'Due today':'Due in '+r.n+' day(s)')+', '+fmt(x.due))+'</span></div><a class="btn wa'+(SENT[k]?' sent':'')+'" data-k="'+esc(k)+'" href="'+waLink(r.ps,x,r.n,remTab)+'" target="_blank" rel="noopener">'+(SENT[k]?'Sent. Send again':'WhatsApp')+'</a></div>'}).join(''):'<p class="mu">'+(remTab==='o'?'No overdue books.':'No books due in the next '+REM_DAYS+' days.')+'</p>'}
+$('remb').onclick=()=>{remTab='s';renderRem();$('rm').showModal()};
+$('rmx').onclick=()=>$('rm').close();
+document.querySelectorAll('#rm .tab').forEach(b=>b.onclick=()=>{remTab=b.dataset.t;renderRem()});
+$('rml').onclick=e=>{const a=e.target.closest('a[data-k]');if(!a)return;SENT[a.dataset.k]=1;const ks=Object.keys(SENT);if(ks.length>400)ks.slice(0,ks.length-400).forEach(k=>delete SENT[k]);try{localStorage.setItem('libsent',JSON.stringify(SENT))}catch(x){}a.classList.add('sent');a.textContent='Sent. Send again'};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function hl(s,w){s=esc(s);if(!w.length)return s;return s.replace(new RegExp('('+w.map(x=>rx(esc(x))).join('|')+')','gi'),'<mark>$1</mark>')}
