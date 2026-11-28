@@ -2412,7 +2412,7 @@ async function load(){if(!API)return;try{const j=PIN?await(await fetch(API,{meth
 const mk=r=>({ps:r[0]||'',acc:r[1]||'',t:r[2]||'',a:r[3]||'',p:r[4]||'',y:r[5]||'',l:(x=>x==='tamil'||x==='தமிழ்'?'Tamil':x==='english'||x==='englsih'?'English':'Tamil & English')((r[6]||'').toLowerCase().trim()),pr:r[7]||''});
 async function loadBooks(){if(!API)return;try{const j=await(await fetch(API+'?action=books')).json();if(j.ok&&j.books&&j.books.length){D=j.books.map(mk);D.forEach(b=>b.k=(b.t+' '+b.a+' '+b.p+' '+b.acc+' '+b.ps+' '+b.y).toLowerCase());run()}}catch(e){}}
 function paintStaff(){$('staff').textContent=PIN?('Logout'+(SN?' ('+SN+')':'')):'Staff login';$('remb').hidden=!PIN;if(PIN){const l=remList();$('remb').textContent='Reminders ('+(l.s.length+l.o.length)+')'}}
-$('staff').onclick=async()=>{if(PIN){PIN='';try{sessionStorage.removeItem('pin')}catch(e){}return load()}const p=prompt('Enter staff PIN');if(!p)return;PIN=p;if(await call({action:'status'})){try{sessionStorage.setItem('pin',PIN)}catch(e){}load()}else PIN=''};
+$('staff').onclick=async()=>{if(PIN){if(!confirm('Are you sure you want to logout?'))return;PIN='';try{sessionStorage.removeItem('pin')}catch(e){}return load()}const p=prompt('Enter staff PIN');if(!p)return;PIN=p;if(await call({action:'status'})){try{sessionStorage.setItem('pin',PIN)}catch(e){}load()}else PIN=''};
 $('list').onclick=e=>{const t=e.target.closest('.act');if(!t)return;if(t.dataset.i){cur=t.dataset.i;$('dt').textContent='Issue PS No '+cur;$('reg').value='';$('yr').value='';$('nm').value='';$('ph').value='';$('dlg').showModal()}else if(t.dataset.l)lostBook(t.dataset.l);else ret(t.dataset.r)};
 const rs=n=>'\u20B9'+n;let FD=null;
 async function ret(a){const s=ST&&ST[a];
